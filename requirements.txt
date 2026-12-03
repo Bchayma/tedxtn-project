@@ -1,0 +1,15 @@
+transformers
+datasets>=3.0,<4
+accelerate
+evaluate
+jiwer
+sacrebleu
+soundfile
+librosa
+peft
+pandas
+matplotlib
+huggingface_hub
+yt-dlp
+# ffmpeg doit être installé sur le système
+# optionnel : unbabel-comet

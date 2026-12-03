@@ -1,0 +1,16 @@
+data/
+audio/
+cache/
+checkpoints/
+*.wav
+*.flac
+*.mp3
+*.mp4
+*.m4a
+*.webm
+*.pt
+*.safetensors
+__pycache__/
+.ipynb_checkpoints/
+cookies.txt
+.env
