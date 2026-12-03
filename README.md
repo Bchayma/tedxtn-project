@@ -2,6 +2,21 @@
 
 ASR et traduction de la parole tunisienne sur TEDxTN (projet commun GenAI / NLP).
 
+## Branches et modules
+`main` est protégée (fusion par pull request uniquement) ; on intègre dans `develop`, puis `develop` → `main` par PR.
+
+| Branche | Module | Sections des notebooks |
+|---|---|---|
+| `module/m1-data` | M1 Données | Introduction, Données et prétraitement, Références (01 et 02) |
+| `module/m2-baseline` | M2 Baselines | Méthodologie (01), Baseline (01 et 02) |
+| `module/m3-finetune` | M3 Adaptation | Adaptation du modèle (01 et 02) |
+| `module/m4-translation` | M4 Traduction | Méthodologie (02), Approche directe vs pipeline (02) |
+| `module/m5-eval` | M5 Évaluation | Résultats, Analyse des erreurs, Limites, Conclusion (01 et 02) |
+
+## Stockage partagé
+- Organisation Hugging Face du groupe : datasets **privés** uniquement (licence), modèles adaptés.
+- Drive partagé `TEDxTN/` : `cache/` (données préparées, `TEDXTN_DATA`) et `checkpoints/`.
+
 ## Organisation
 - `src/data/` : préparation, `load_split`, exploration (M1)
 - `scripts/` : `prepare_data.py`, `smoke_test.py`
@@ -28,7 +43,21 @@ Si YouTube bloque Colab, préparer en local puis copier sur le Drive.
     # segment_id, talk_id, audio (16 kHz), transcription, translation, duration
     ds = load_split("test", with_audio=False)
 
-Signatures des autres modules : à valider en réunion de lancement.
+### Signatures des autres modules
+*Proposition à valider en réunion de lancement — remplacer par la version validée.*
+
+    # M2 / M3 — ASR
+    transcribe(model, ds, batch_size=8) -> list[str]
+    # M4 — traduction
+    translate_text(model, texts: list[str]) -> list[str]
+    translate_speech(model, ds) -> list[str]
+    # M5 — évaluation
+    wer(refs: list[str], hyps: list[str]) -> float
+    cer(refs: list[str], hyps: list[str]) -> float
+    bleu(refs: list[str], hyps: list[str]) -> float
+    chrf(refs: list[str], hyps: list[str]) -> float
+
+Validé le : — · Présents : —
 
 ## Ordre d'exécution
 Préparation des données, puis notebook 01, puis notebook 02.
