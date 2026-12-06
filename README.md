@@ -28,6 +28,10 @@ ASR et traduction de la parole tunisienne sur TEDxTN (projet commun GenAI / NLP)
 ## Données
 L'audio n'est pas distribué avec TEDxTN : il est téléchargé depuis les URL du dépôt.
 
+**Données déjà préparées.** Elles ne sont pas dans le dépôt (`/data/` est ignoré). Pour les utiliser, demander un accès
+au Drive `TEDxTN/cache` ou au dataset privé du groupe sur Hugging Face, puis pointer `TEDXTN_DATA` vers ce dossier.
+Sans cet accès, il faut relancer `prepare_data.py`, ce qui retélécharge environ 25 h de vidéos.
+
     export TEDXTN_DATA=data              # ou un dossier Drive : .../TEDxTN/cache
     python scripts/smoke_test.py --fake  # vérifie le code, sans réseau
     python scripts/prepare_data.py --max-talks 1   # essai réel
