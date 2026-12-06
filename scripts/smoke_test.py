@@ -80,8 +80,10 @@ def check_asr() -> None:
             "batch_size": 2, "train_limit": 4, "eval_limit": 4,
             "output_dir": f"{tmp}/ckpt", "log_dir": tmp})
         assert any("eval_wer" in e for e in trainer.state.log_history), "pas d'évaluation"
-        assert (Path(tmp) / "ckpt" / "best" / "preprocessor_config.json").exists(), \
-            "processeur non sauvegardé avec le modèle"
+        # Le nom des fichiers du processeur change selon la version de transformers :
+        # on vérifie qu'il se recharge, ce dont predict() a besoin.
+        from transformers import WhisperProcessor
+        WhisperProcessor.from_pretrained(f"{tmp}/ckpt/best")
         assert list(Path(tmp).glob("*_log_history.json")), "historique non écrit"
         print("OK ASR train : 2 pas, évaluation et sauvegarde")
 
