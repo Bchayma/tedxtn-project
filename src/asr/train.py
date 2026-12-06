@@ -39,6 +39,7 @@ DEFAULT_CONFIG = {
     "hub_private": True,               # données sous licence NC-ND : dépôt privé par défaut
     "output_dir": None,                # défaut : checkpoints/<nom de l'expérience>
     "resume": False,                   # reprendre depuis le dernier checkpoint (local ou Hub)
+    "log_dir": "results/training",     # historique et configuration (fichiers versionnés)
 }
 
 
@@ -195,7 +196,7 @@ def train(task: str = "transcribe", config: dict = None):
         trainer.push_to_hub(commit_message=f"Meilleur modèle ({metric} de validation)")
 
     # Historique (courbes d'apprentissage) et configuration : petits fichiers versionnés.
-    log_dir = Path("results/training")
+    log_dir = Path(cfg["log_dir"])
     log_dir.mkdir(parents=True, exist_ok=True)
     (log_dir / f"{experience}_log_history.json").write_text(
         json.dumps(trainer.state.log_history, indent=2), encoding="utf-8")

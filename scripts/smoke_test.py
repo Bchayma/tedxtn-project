@@ -1,7 +1,11 @@
 """Fait tourner la chaîne sur 20 segments.
 
 Usage : python scripts/smoke_test.py          (données préparées)
-        python scripts/smoke_test.py --fake   (mini-corpus synthétique, sans réseau)
+        python scripts/smoke_test.py --fake   (mini-corpus synthétique)
+        python scripts/smoke_test.py --fake --no-models   (sans réseau : données seulement)
+
+Les vérifications des modèles téléchargent whisper-tiny (~150 Mo) ;
+un autre modèle se choisit avec la variable SMOKE_ASR_MODEL.
 """
 import argparse
 import os
@@ -10,6 +14,7 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import soundfile as sf
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -52,13 +57,47 @@ def check_data() -> None:
         print(f"OK données {split} : {len(sample)} segments vérifiés")
 
 
+ASR_MODEL = os.environ.get("SMOKE_ASR_MODEL", "openai/whisper-tiny")
+PRED_COLUMNS = ["segment_id", "talk_id", "split", "reference", "hypothesis"]
+
+
+def check_asr() -> None:
+    """M2 : predict écrit un CSV au format commun ; train fait 2 pas, évalue et sauvegarde."""
+    from src.asr import predict, train
+
+    with tempfile.TemporaryDirectory() as tmp:
+        expected = min(N, len(load_split("validation", with_audio=False)))
+        out = predict(ASR_MODEL, "validation", limit=N, batch_size=4, out_dir=tmp)
+        df = pd.read_csv(out, keep_default_na=False)
+        assert list(df.columns) == PRED_COLUMNS, f"colonnes : {list(df.columns)}"
+        assert len(df) == expected, f"{len(df)} prédictions pour {expected} segments"
+        assert df["segment_id"].is_unique and (df["split"] == "validation").all()
+        assert (df["reference"] != "").all()
+        print(f"OK ASR predict : {len(df)} prédictions au format commun")
+
+        trainer = train("transcribe", {
+            "base_model": ASR_MODEL, "max_steps": 2, "eval_steps": 2, "warmup_steps": 0,
+            "batch_size": 2, "train_limit": 4, "eval_limit": 4,
+            "output_dir": f"{tmp}/ckpt", "log_dir": tmp})
+        assert any("eval_wer" in e for e in trainer.state.log_history), "pas d'évaluation"
+        assert (Path(tmp) / "ckpt" / "best" / "preprocessor_config.json").exists(), \
+            "processeur non sauvegardé avec le modèle"
+        assert list(Path(tmp).glob("*_log_history.json")), "historique non écrit"
+        print("OK ASR train : 2 pas, évaluation et sauvegarde")
+
+
 # Ajouter ici une fonction par module (ASR, traduction, évaluation) au fil des fusions.
-CHECKS = [check_data]
+CHECKS = [check_data, check_asr]
+NEEDS_MODELS = {check_asr}
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--fake", action="store_true")
-    if p.parse_args().fake:
+    p.add_argument("--no-models", action="store_true", help="sans téléchargement de modèles")
+    args = p.parse_args()
+    if args.no_models:
+        CHECKS = [c for c in CHECKS if c not in NEEDS_MODELS]
+    if args.fake:
         with tempfile.TemporaryDirectory() as tmp:
             os.environ["TEDXTN_DATA"] = tmp
             make_fake(Path(tmp))
