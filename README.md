@@ -84,4 +84,5 @@ Préparation des données, puis notebook 01, puis notebook 02.
 CC BY-NC-ND 4.0 : ne jamais publier l'audio ni les segments (dataset Hugging Face privé uniquement).
 
 ## Modèles
+ST (M3) : https://huggingface.co/tedxtn-groupe-igl5/tedxtn-st-whisper-small (privé, accès via l'organisation tedxtn-groupe-igl5).
 Liens à ajouter.
