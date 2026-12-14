@@ -23,6 +23,8 @@ ASR et traduction de la parole tunisienne sur TEDxTN (projet commun GenAI / NLP)
 - `scripts/` : `prepare_data.py`, `smoke_test.py`, `run_baseline.py`, `train_asr.py`
 - `notebooks/` : `01_Tunisian_ASR.ipynb`, `02_Speech_to_Text_Translation.ipynb`
 - `notebooks/sections/` : sections rédigées par module avant assemblage
+- `results/predictions/` : sorties des modèles, `<tâche>_<modèle>_<variante>_<split>.csv` (tâche : `asr` ou `st`)
+- `results/training/` : configuration et historique des entraînements
 
 ## Installation
     pip install -r requirements.txt      # + ffmpeg et deno sur le système
@@ -44,13 +46,14 @@ Les vidéos indisponibles et les segments écartés sont listés dans `manifests
 YouTube bloque les machines Colab (« Sign in to confirm you're not a bot »), même avec des cookies :
 la préparation se fait en local, puis l'archive est déposée sur le Drive.
 
-**Utiliser les données du Drive (Colab).** Dans Drive, « Partagés avec moi » → clic droit sur `TEDxTN` →
-Organiser → Ajouter un raccourci → Mon Drive. Puis, au début du notebook :
+## Exécuter les notebooks sur Colab
+La première cellule des notebooks clone le dépôt, installe les dépendances et copie les données du Drive. Avant de la lancer :
 
-    from google.colab import drive; drive.mount('/content/drive')
-    import os
-    !mkdir -p /content/data && tar -xf /content/drive/MyDrive/TEDxTN/cache/tedxtn_cache.tar -C /content/data
-    os.environ["TEDXTN_DATA"] = "/content/data"
+1. Drive : « Partagés avec moi » → clic droit sur `TEDxTN` → Organiser → Ajouter un raccourci → Mon Drive.
+2. GitHub : créer un jeton en lecture seule pour ce dépôt, puis l'ajouter dans les secrets Colab (icône de clé) sous le nom
+   `GITHUB_TOKEN`, avec l'accès au notebook activé. Ne jamais écrire le jeton dans une cellule.
+
+En local, définir `TEDXTN_DATA` avant d'ouvrir le notebook (par défaut : `data/` à la racine du dépôt).
 
 ## Interface
     from src.data import load_split
@@ -59,7 +62,7 @@ Organiser → Ajouter un raccourci → Mon Drive. Puis, au début du notebook :
     ds = load_split("test", with_audio=False)
 
 ### Signatures des autres modules
-*Proposition à valider en réunion de lancement — remplacer par la version validée.*
+M2/M3 : signatures du code fusionné. M4/M5 : proposition, à confirmer par les responsables des modules.
 
     # M2 / M3 — ASR (src/asr, fusionné)
     predict(model_id, split, task="transcribe", experience=None, limit=None, batch_size=8) -> Path
@@ -75,14 +78,21 @@ Organiser → Ajouter un raccourci → Mon Drive. Puis, au début du notebook :
     bleu(refs: list[str], hyps: list[str]) -> float
     chrf(refs: list[str], hyps: list[str]) -> float
 
-Validé le : — · Présents : —
-
 ## Ordre d'exécution
-Préparation des données, puis notebook 01, puis notebook 02.
+1. Données : `scripts/prepare_data.py`, ou l'archive du Drive.
+2. `scripts/smoke_test.py` : vérifie la chaîne sur 20 segments (télécharge whisper-tiny, environ 150 Mo).
+3. Entraînements, facultatif (GPU, environ 3 h par modèle) : `scripts/train_asr.py --task transcribe|translate`.
+4. Baselines, facultatif (GPU) : `scripts/run_baseline.py --model <modèle> --task transcribe|translate --split test`.
+5. `notebooks/01_Tunisian_ASR.ipynb`, puis `notebooks/02_Speech_to_Text_Translation.ipynb`.
+
+Les étapes 3 et 4 ne sont pas nécessaires quand leurs résultats sont déjà dans `results/`. Les notebooks ne relancent aucun
+entraînement tant que `RUN_TRAINING = False`.
 
 ## Licence des données
 CC BY-NC-ND 4.0 : ne jamais publier l'audio ni les segments (dataset Hugging Face privé uniquement).
 
 ## Modèles
-ST (M3) : https://huggingface.co/tedxtn-groupe-igl5/tedxtn-st-whisper-small (privé, accès via l'organisation tedxtn-groupe-igl5).
-Liens à ajouter.
+| Tâche | Modèle | Test | Accès |
+|---|---|---|---|
+| Traduction directe (M3) | [tedxtn-st-whisper-small](https://huggingface.co/tedxtn-groupe-igl5/tedxtn-st-whisper-small) | BLEU 19,20 · chrF 45,10 | privé, via l'organisation `tedxtn-groupe-igl5` |
+| ASR | à venir | | |
