@@ -1,0 +1,7 @@
+experience,module,modele,split,normalisation,WER,CER,BLEU,chrF,COMET,date
+st_whisper-large-v3_zeroshot,M2,whisper-large-v3,test,brut,,,12.92,36.36,,2026-12-14
+st_whisper-large-v3_zeroshot,M2,whisper-large-v3,test,normalisé,,,16.1,38.31,,2026-12-14
+st_whisper-small_finetuned,M3,whisper-small,test,brut,,,19.2,45.1,,2026-12-14
+st_whisper-small_finetuned,M3,whisper-small,test,normalisé,,,20.41,46.01,,2026-12-14
+st_whisper-small_zeroshot,M2,whisper-small,test,brut,,,4.77,25.86,,2026-12-14
+st_whisper-small_zeroshot,M2,whisper-small,test,normalisé,,,6.28,27.28,,2026-12-14
