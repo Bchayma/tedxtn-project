@@ -54,9 +54,13 @@ def parse_name(csv_path) -> dict:
     prefix, tag = parts[0], parts[-1]
     modele = "_".join(parts[1:-1]) or parts[-1]
     # Module responsable de l'expérience (sert à regrouper les tableaux) :
-    # baseline zero-shot = M2, fine-tuning = M3, cascade = M4.
+    #   asr_*     -> M2 (baselines ET fine-tuning ASR sont dans le module de P2)
+    #   st_*      -> M2 pour les baselines zero-shot, M3 pour le fine-tuning direct
+    #   cascade_* -> M4
     if prefix == "cascade":
         module = "M4"
+    elif prefix == "asr":
+        module = "M2"
     elif tag == "finetuned":
         module = "M3"
     else:
