@@ -1,0 +1,21 @@
+{
+  "task": "transcribe",
+  "base_model": "openai/whisper-small",
+  "learning_rate": 1e-05,
+  "warmup_steps": 500,
+  "batch_size": 16,
+  "gradient_accumulation_steps": 1,
+  "max_steps": 4000,
+  "eval_steps": 500,
+  "logging_steps": 25,
+  "seed": 42,
+  "train_limit": null,
+  "eval_limit": null,
+  "hub_model_id": "tedxtn-groupe-igl5/tedxtn-asr-whisper-small",
+  "hub_private": true,
+  "output_dir": "/content/ckpt_asr",
+  "resume": false,
+  "log_dir": "results/training",
+  "best_checkpoint": "/content/ckpt_asr/checkpoint-3000",
+  "best_wer": 35.97972972972973
+}
