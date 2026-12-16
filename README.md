@@ -20,7 +20,9 @@ ASR et traduction de la parole tunisienne sur TEDxTN (projet commun GenAI / NLP)
 ## Organisation
 - `src/data/` : préparation, `load_split`, exploration (M1)
 - `src/asr/` : `predict` / `transcribe` (baseline Whisper, M2) et `train` (fine-tuning, M2/M3)
-- `scripts/` : `prepare_data.py`, `smoke_test.py`, `run_baseline.py`, `train_asr.py`
+- `src/mt/` : traduction en cascade tunisien → anglais avec NLLB-200 (M4) : `load_model`, `translate_text`,
+  `save_predictions`, `mt_scores` (BLEU/chrF bruts et normalisés, provisoire en attendant `src/eval`) et `train` (fine-tuning)
+- `scripts/` : `prepare_data.py`, `smoke_test.py`, `run_baseline.py`, `train_asr.py`, `run_mt.py`
 - `notebooks/` : `01_Tunisian_ASR.ipynb`, `02_Speech_to_Text_Translation.ipynb`
 - `notebooks/sections/` : sections rédigées par module avant assemblage
 
@@ -66,8 +68,13 @@ Organiser → Ajouter un raccourci → Mon Drive. Puis, au début du notebook :
         # écrit results/predictions/<experience>_<split>.csv : segment_id,talk_id,split,reference,hypothesis
     transcribe(model, processor, ds, task="transcribe", batch_size=8) -> list[str]
     train(task="transcribe", config=None)    # task="translate" pour la traduction directe
-    # M4 — traduction
-    translate_text(model, texts: list[str]) -> list[str]
+    # M4 — traduction en cascade (src/mt)
+    load_model(model_id="facebook/nllb-200-distilled-600M", token=None) -> (model, tokenizer)
+    translate_text(model, tokenizer, texts: list[str], batch_size=32, num_beams=4) -> list[str]
+        # aeb_Arab -> eng_Latn ; le tokenizer est nécessaire pour NLLB (proposition à valider)
+    save_predictions(df, hypotheses, experiment, split, sources=None) -> Path
+        # format commun + colonne source (texte tunisien donné à NLLB)
+    train(train_df, val_df, config=None)     # fine-tuning NLLB : from src.mt.train import train
     translate_speech(model, ds) -> list[str]
     # M5 — évaluation
     wer(refs: list[str], hyps: list[str]) -> float
@@ -80,9 +87,19 @@ Validé le : — · Présents : —
 ## Ordre d'exécution
 Préparation des données, puis notebook 01, puis notebook 02.
 
+Traduction en cascade (M4), facultatif quand les CSV sont déjà dans `results/predictions/` (GPU conseillé) :
+
+    python scripts/run_mt.py --config zeroshot     # C1 : NLLB zero-shot sur les transcriptions de référence
+    python scripts/run_mt.py --config finetuned    # C2 : NLLB fine-tuné (ajouter --train --push pour réentraîner)
+    python scripts/run_mt.py --config cascade --asr-csv results/predictions/asr_whisper-small_finetuned_test.csv  # C3
+
+Le fine-tuning a été fait sur Kaggle avec `notebooks/sections/m4_cascade.ipynb` (même code). L'analyse de la
+propagation des erreurs est dans `results/analysis/`.
+
 ## Licence des données
 CC BY-NC-ND 4.0 : ne jamais publier l'audio ni les segments (dataset Hugging Face privé uniquement).
 
 ## Modèles
 ST (M3) : https://huggingface.co/tedxtn-groupe-igl5/tedxtn-st-whisper-small (privé, accès via l'organisation tedxtn-groupe-igl5).
+MT (M4) : https://huggingface.co/tedxtn-groupe-igl5/tedxtn-mt-nllb-600m (NLLB-200-distilled-600M fine-tuné, privé).
 Liens à ajouter.
