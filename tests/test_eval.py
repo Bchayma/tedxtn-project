@@ -97,6 +97,7 @@ def test_parse_name_modules():
     assert parse_name("st_whisper-large-v3_zeroshot_test.csv")["module"] == "M2"
     assert parse_name("cascade_nllb-600m_finetuned_test.csv")["module"] == "M4"
     assert parse_name("cascade_nllb-600m_finetuned_test.csv")["task"] == "st"
+    assert parse_name("mt_nllb-600m_finetuned_test.csv")["module"] == "M4"
 
 
 def test_error_report(asr_csv):
