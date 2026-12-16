@@ -82,12 +82,22 @@ def test_score_raw_vs_normalized(asr_csv, tmp_path):
     assert res.loc["brut", "WER"] == pytest.approx(30.0)
     # normalisé : seule "هذا"/"هاذا" reste -> 1 / 10 = 10 %
     assert res.loc["normalisé", "WER"] == pytest.approx(10.0)
-    assert res.loc["brut", "module"] == "M2"
+    assert res.loc["brut", "module"] == "M2"   # asr_* -> toujours M2
     assert res.loc["brut", "modele"] == "whisper-small"
 
     # relancer ne crée pas de doublons
     score(asr_csv, metrics_csv=out)
     assert len(pd.read_csv(out)) == 2
+
+
+def test_parse_name_modules():
+    from src.eval.score import parse_name
+    assert parse_name("asr_whisper-small_finetuned_test.csv")["module"] == "M2"
+    assert parse_name("st_whisper-small_finetuned_test.csv")["module"] == "M3"
+    assert parse_name("st_whisper-large-v3_zeroshot_test.csv")["module"] == "M2"
+    assert parse_name("cascade_nllb-600m_finetuned_test.csv")["module"] == "M4"
+    assert parse_name("cascade_nllb-600m_finetuned_test.csv")["task"] == "st"
+    assert parse_name("mt_nllb-600m_finetuned_test.csv")["module"] == "M4"
 
 
 def test_error_report(asr_csv):

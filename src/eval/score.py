@@ -46,7 +46,8 @@ def parse_name(csv_path) -> dict:
     src/asr/predict.py : <tache>_<modele>_<tag>_<split>.csv
     ex. st_whisper-small_finetuned_test.csv
         -> tache=st, modele=whisper-small, tag=finetuned, split=test
-    Le préfixe « cascade » est réservé à la pipeline ASR -> NLLB (M4).
+    Préfixes : asr (transcription), st (traduction directe), cascade (ASR -> NLLB, M4),
+    mt (NLLB sur la transcription de référence, M4).
     """
     stem = Path(csv_path).stem
     experience, _, split = stem.rpartition("_")
@@ -54,9 +55,13 @@ def parse_name(csv_path) -> dict:
     prefix, tag = parts[0], parts[-1]
     modele = "_".join(parts[1:-1]) or parts[-1]
     # Module responsable de l'expérience (sert à regrouper les tableaux) :
-    # baseline zero-shot = M2, fine-tuning = M3, cascade = M4.
-    if prefix == "cascade":
+    #   asr_*     -> M2 (baselines ET fine-tuning ASR sont dans le module de P2)
+    #   st_*      -> M2 pour les baselines zero-shot, M3 pour le fine-tuning direct
+    #   cascade_* et mt_* (traduction NLLB) -> M4
+    if prefix in ("cascade", "mt"):
         module = "M4"
+    elif prefix == "asr":
+        module = "M2"
     elif tag == "finetuned":
         module = "M3"
     else:
