@@ -8,6 +8,7 @@ sacrebleu
 soundfile
 librosa
 peft
+sentencepiece
 pandas
 matplotlib
 huggingface_hub
