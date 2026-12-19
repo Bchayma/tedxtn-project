@@ -88,7 +88,7 @@ def cut_talk(wav: Path, rows: pd.DataFrame, out_dir: Path):
         path = out_dir / f"{segment_id}.flac"
         sf.write(path, audio[start:end], sr)
         written.append({"segment_id": segment_id, "talk_id": r.audio_filename,
-                        "audio": str(path.relative_to(data_root())),
+                        "audio": path.relative_to(data_root()).as_posix(),
                         "transcription": r.transcription,
                         "translation": r.translation, "duration": r.duration})
     return written, outside

@@ -21,10 +21,13 @@ ASR et traduction de la parole tunisienne sur TEDxTN (projet commun GenAI / NLP)
 - `src/data/` : préparation, `load_split`, exploration (M1)
 - `src/asr/` : `predict` / `transcribe` (baseline Whisper, M2) et `train` (fine-tuning, M2/M3)
 - `src/mt/` : traduction en cascade tunisien → anglais avec NLLB-200 (M4) : `load_model`, `translate_text`,
-  `save_predictions`, `mt_scores` (BLEU/chrF bruts et normalisés, provisoire en attendant `src/eval`) et `train` (fine-tuning)
+  `save_predictions`, `mt_scores` (BLEU/chrF bruts et normalisés) et `train` (fine-tuning)
 - `scripts/` : `prepare_data.py`, `smoke_test.py`, `run_baseline.py`, `train_asr.py`, `run_mt.py`
-- `notebooks/` : `01_Tunisian_ASR.ipynb`, `02_Speech_to_Text_Translation.ipynb`
-- `notebooks/sections/` : sections rédigées par module avant assemblage
+- `src/eval/` : normalisation, WER, CER, BLEU, chrF et analyse des erreurs (M5)
+- `notebooks/` : `01_Tunisian_ASR.ipynb`, `02_Speech_to_Text_Translation.ipynb` et, pour l'extension, `03_Text_Normalization.ipynb`
+- `notebooks/sections/` : sections rédigées par module avant assemblage (versions de travail ; les notebooks ci-dessus font foi)
+- `results/predictions/` : sorties des modèles, `<tâche>_<modèle>_<variante>_<split>.csv` (tâche : `asr`, `st`, `mt` ou `cascade`)
+- `results/training/` : configuration et historique des entraînements
 
 ## Installation
     pip install -r requirements.txt      # + ffmpeg et deno sur le système
@@ -46,13 +49,14 @@ Les vidéos indisponibles et les segments écartés sont listés dans `manifests
 YouTube bloque les machines Colab (« Sign in to confirm you're not a bot »), même avec des cookies :
 la préparation se fait en local, puis l'archive est déposée sur le Drive.
 
-**Utiliser les données du Drive (Colab).** Dans Drive, « Partagés avec moi » → clic droit sur `TEDxTN` →
-Organiser → Ajouter un raccourci → Mon Drive. Puis, au début du notebook :
+## Exécuter les notebooks sur Colab
+La première cellule des notebooks clone le dépôt, installe les dépendances et copie les données du Drive. Avant de la lancer :
 
-    from google.colab import drive; drive.mount('/content/drive')
-    import os
-    !mkdir -p /content/data && tar -xf /content/drive/MyDrive/TEDxTN/cache/tedxtn_cache.tar -C /content/data
-    os.environ["TEDXTN_DATA"] = "/content/data"
+1. Drive : « Partagés avec moi » → clic droit sur `TEDxTN` → Organiser → Ajouter un raccourci → Mon Drive.
+2. GitHub : créer un jeton en lecture seule pour ce dépôt, puis l'ajouter dans les secrets Colab (icône de clé) sous le nom
+   `GITHUB_TOKEN`, avec l'accès au notebook activé. Ne jamais écrire le jeton dans une cellule.
+
+En local, définir `TEDXTN_DATA` avant d'ouvrir le notebook (par défaut : `data/` à la racine du dépôt).
 
 ## Interface
     from src.data import load_split
@@ -61,7 +65,6 @@ Organiser → Ajouter un raccourci → Mon Drive. Puis, au début du notebook :
     ds = load_split("test", with_audio=False)
 
 ### Signatures des autres modules
-*Proposition à valider en réunion de lancement — remplacer par la version validée.*
 
     # M2 / M3 — ASR (src/asr, fusionné)
     predict(model_id, split, task="transcribe", experience=None, limit=None, batch_size=8) -> Path
@@ -71,21 +74,25 @@ Organiser → Ajouter un raccourci → Mon Drive. Puis, au début du notebook :
     # M4 — traduction en cascade (src/mt)
     load_model(model_id="facebook/nllb-200-distilled-600M", token=None) -> (model, tokenizer)
     translate_text(model, tokenizer, texts: list[str], batch_size=32, num_beams=4) -> list[str]
-        # aeb_Arab -> eng_Latn ; le tokenizer est nécessaire pour NLLB (proposition à valider)
+        # aeb_Arab -> eng_Latn ; le tokenizer est nécessaire pour NLLB
     save_predictions(df, hypotheses, experiment, split, sources=None) -> Path
         # format commun + colonne source (texte tunisien donné à NLLB)
     train(train_df, val_df, config=None)     # fine-tuning NLLB : from src.mt.train import train
-    translate_speech(model, ds) -> list[str]
     # M5 — évaluation
     wer(refs: list[str], hyps: list[str]) -> float
     cer(refs: list[str], hyps: list[str]) -> float
     bleu(refs: list[str], hyps: list[str]) -> float
     chrf(refs: list[str], hyps: list[str]) -> float
 
-Validé le : — · Présents : —
-
 ## Ordre d'exécution
-Préparation des données, puis notebook 01, puis notebook 02.
+1. Données : `scripts/prepare_data.py`, ou l'archive du Drive.
+2. `scripts/smoke_test.py` : vérifie la chaîne sur 20 segments (télécharge whisper-tiny, environ 150 Mo).
+3. Entraînements, facultatif (GPU, environ 3 h par modèle) : `scripts/train_asr.py --task transcribe|translate`.
+4. Baselines, facultatif (GPU) : `scripts/run_baseline.py --model <modèle> --task transcribe|translate --split test`.
+5. `notebooks/01_Tunisian_ASR.ipynb`, puis `02_Speech_to_Text_Translation.ipynb`, puis `03_Text_Normalization.ipynb`.
+
+Les étapes 3 et 4 ne sont pas nécessaires quand leurs résultats sont déjà dans `results/`. Les notebooks ne relancent aucun
+entraînement tant que `RUN_TRAINING = False`.
 
 Traduction en cascade (M4), facultatif quand les CSV sont déjà dans `results/predictions/` (GPU conseillé) :
 
@@ -100,6 +107,11 @@ propagation des erreurs est dans `results/analysis/`.
 CC BY-NC-ND 4.0 : ne jamais publier l'audio ni les segments (dataset Hugging Face privé uniquement).
 
 ## Modèles
-ST (M3) : https://huggingface.co/tedxtn-groupe-igl5/tedxtn-st-whisper-small (privé, accès via l'organisation tedxtn-groupe-igl5).
-MT (M4) : https://huggingface.co/tedxtn-groupe-igl5/tedxtn-mt-nllb-600m (NLLB-200-distilled-600M fine-tuné, privé).
-Liens à ajouter.
+| Tâche | Modèle | Test (841 segments, texte brut) |
+|---|---|---|
+| ASR (M2) | [tedxtn-asr-whisper-small](https://huggingface.co/tedxtn-groupe-igl5/tedxtn-asr-whisper-small) | WER 37,25 % · CER 18,54 % |
+| Traduction directe (M3) | [tedxtn-st-whisper-small](https://huggingface.co/tedxtn-groupe-igl5/tedxtn-st-whisper-small) | BLEU 19,20 · chrF 45,10 |
+| Traduction de texte, 2e étape de la cascade (M4) | [tedxtn-mt-nllb-600m](https://huggingface.co/tedxtn-groupe-igl5/tedxtn-mt-nllb-600m) | BLEU 22,38 · chrF 47,60 (cascade complète, avec l'ASR de M2) |
+
+Les modèles sont privés : l'accès se demande à l'organisation `tedxtn-groupe-igl5`. Tous les scores, bruts et normalisés,
+sont dans `results/metrics.csv`.
