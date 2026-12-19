@@ -1,0 +1,5 @@
+configuration,bleu,chrf,bleu_norm,chrf_norm,wer_asr
+1 · NLLB zero-shot (transcription de réf.),12.6,39.95,14.61,41.43,
+2 · NLLB fine-tuné (transcription de réf.),32.0,57.43,33.59,58.44,
+3 · ASR → NLLB fine-tuné,22.38,47.6,23.48,48.48,36.5
+M3 · traduction directe Whisper-small fine-tuné (valeur annoncée),19.2,,,,

@@ -1,3 +1,4 @@
+torch
 transformers
 datasets>=3.0,<4
 accelerate
@@ -7,9 +8,10 @@ sacrebleu
 soundfile
 librosa
 peft
+sentencepiece
 pandas
 matplotlib
 huggingface_hub
-yt-dlp
-# ffmpeg doit être installé sur le système
+yt-dlp[default]   # inclut le solveur des défis YouTube
+# ffmpeg et deno doivent être installés sur le système (yt-dlp)
 # optionnel : unbabel-comet

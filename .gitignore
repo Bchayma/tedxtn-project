@@ -1,4 +1,4 @@
-data/
+/data/
 audio/
 cache/
 checkpoints/
@@ -14,3 +14,4 @@ __pycache__/
 .ipynb_checkpoints/
 cookies.txt
 .env
+.venv/

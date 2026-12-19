@@ -1,0 +1,17 @@
+experience,module,modele,split,normalisation,WER,CER,BLEU,chrF,COMET,date
+st_whisper-small_zeroshot,M2,whisper-small,test,brut,,,4.77,25.86,,2026-12-16
+st_whisper-small_zeroshot,M2,whisper-small,test,normalisé,,,6.28,27.28,,2026-12-16
+st_whisper-large-v3_zeroshot,M2,whisper-large-v3,test,brut,,,12.92,36.36,,2026-12-16
+st_whisper-large-v3_zeroshot,M2,whisper-large-v3,test,normalisé,,,16.1,38.31,,2026-12-16
+st_whisper-small_finetuned,M3,whisper-small,test,brut,,,19.2,45.1,,2026-12-16
+st_whisper-small_finetuned,M3,whisper-small,test,normalisé,,,20.41,46.01,,2026-12-16
+cascade_nllb-600m_asrft,M4,nllb-600m,test,brut,,,22.38,47.6,,2026-12-16
+cascade_nllb-600m_asrft,M4,nllb-600m,test,normalisé,,,23.57,48.48,,2026-12-16
+mt_nllb-600m_zeroshot,M4,nllb-600m,test,brut,,,12.6,39.95,,2026-12-16
+mt_nllb-600m_zeroshot,M4,nllb-600m,test,normalisé,,,14.73,41.43,,2026-12-16
+mt_nllb-600m_finetuned,M4,nllb-600m,test,brut,,,32.0,57.43,,2026-12-16
+mt_nllb-600m_finetuned,M4,nllb-600m,test,normalisé,,,33.77,58.44,,2026-12-16
+asr_whisper-small_finetuned,M2,whisper-small,test,brut,37.25,18.54,,,,2026-12-16
+asr_whisper-small_finetuned,M2,whisper-small,test,normalisé,36.52,18.26,,,,2026-12-16
+asr_whisper-small_zeroshot,M2,whisper-small,test,brut,120.38,90.62,,,,2026-12-16
+asr_whisper-small_zeroshot,M2,whisper-small,test,normalisé,118.0,89.21,,,,2026-12-16
