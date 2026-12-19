@@ -1,6 +1,12 @@
 # tedxtn-project
 
 ASR et traduction de la parole tunisienne sur TEDxTN (projet commun GenAI / NLP).
+## Membres du groupe
+- Chayma Bettaher : M1, données et prétraitement
+- Hiba Chaari : M2, baselines et adaptation ASR
+- Meriem Mejri : M3, traduction directe de la parole
+- Salima Khabou : M4, traduction en cascade
+- Chayma Sebri : M5, évaluation et analyse des erreurs
 
 ## Branches et modules
 `main` est protégée (fusion par pull request uniquement) ; on intègre dans `develop`, puis `develop` → `main` par PR.
