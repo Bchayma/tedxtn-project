@@ -25,5 +25,7 @@ def load_split(split: str, with_audio: bool = True) -> Dataset:
     if not with_audio:
         return ds.remove_columns("audio")
     root = data_root().resolve()
-    ds = ds.map(lambda r: {"audio": str(root / r["audio"])}, load_from_cache_file=False)
+    # Les manifestes écrits sous Windows contiennent des "\\" : illisibles sur Colab sans conversion.
+    ds = ds.map(lambda r: {"audio": str(root / r["audio"].replace("\\", "/"))},
+                load_from_cache_file=False)
     return ds.cast_column("audio", Audio(sampling_rate=SAMPLING_RATE))  # décodage à la volée
